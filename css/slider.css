@@ -1,0 +1,325 @@
+/**
+ * Seditio Native Slider CSS (SedSlider v1.3)
+ * Автономные стили универсального слайдера с поддержкой всех режимов Slick:
+ * Slide, Fade, Multiple, Responsive, Variable Width, Adaptive Height,
+ * Center Mode, Lazy Loading, Autoplay, Dynamic Add/Remove/Filter, asNavFor, RTL.
+ */
+
+:root {
+  --sed-arrow-size: 42px;
+  --sed-arrow-color: #182619;
+  --sed-arrow-bg: rgba(255, 255, 255, 0.92);
+  --sed-arrow-hover-bg: #49a449;
+  --sed-arrow-hover-color: #ffffff;
+  --sed-dot-bg: rgba(24, 38, 25, 0.25);
+  --sed-dot-active: #49a449;
+}
+
+/* Базовый контейнер */
+.sed-slider {
+  position: relative;
+  display: block;
+  box-sizing: border-box;
+  width: 100%;
+  min-width: 0;
+  -webkit-user-select: none;
+  -moz-user-select: none;
+  user-select: none;
+  -webkit-touch-callout: none;
+  touch-action: pan-y;
+  -webkit-tap-highlight-color: transparent;
+}
+
+.sed-slider.sed-slider-initialized {
+  display: block !important;
+}
+
+/* Вьюпорт */
+.sed-slider-list {
+  position: relative;
+  display: block !important;
+  box-sizing: border-box;
+  overflow: hidden;
+  margin: 0;
+  padding: 0;
+  width: 100%;
+  max-width: 100%;
+}
+
+.sed-slider-adaptive-height .sed-slider-list {
+  transition: height 0.3s ease;
+}
+
+.sed-slider-list:focus {
+  outline: none;
+}
+
+.sed-slider-list:focus-visible {
+  outline: 2px solid var(--sed-dot-active, #49a449);
+  outline-offset: 2px;
+}
+
+.sed-slider-list.dragging {
+  cursor: grabbing;
+}
+
+.sed-slider-list.dragging * {
+  cursor: grabbing;
+  user-select: none;
+}
+
+/* Дорожка */
+.sed-slider-track {
+  position: relative;
+  top: 0;
+  left: 0;
+  display: flex;
+  flex-direction: row;
+  align-items: stretch;
+  margin: 0;
+  padding: 0;
+  will-change: transform;
+  transition-property: transform;
+}
+
+.sed-slider-adaptive-height .sed-slider-track {
+  align-items: flex-start;
+}
+
+.sed-slider-loading .sed-slider-track {
+  visibility: hidden;
+}
+
+/* Отдельный слайд */
+.sed-slider-slide {
+  display: flex;
+  position: relative;
+  box-sizing: border-box;
+  height: auto;
+  min-height: 1px;
+  min-width: 0;
+  flex: 0 0 auto;
+  max-width: none;
+  align-items: stretch;
+  background-size: cover;
+  background-position: center;
+  outline: none;
+}
+
+.sed-slider-slide img {
+  display: block;
+  margin: 0;
+  padding: 0;
+  max-width: 100%;
+  -webkit-user-drag: none;
+}
+
+.sed-slider-list.dragging img {
+  pointer-events: none;
+}
+
+/* Variable Width: ширину каждого слайда задаёт пользовательский класс или контент без перебития специфичностью */
+.sed-slider-variable-width .sed-slider-slide {
+  flex-shrink: 0;
+}
+
+/* Fade-режим (CSS Grid: высота равна самому высокому слайду и не прыгает) */
+.sed-slider-fade .sed-slider-track {
+  display: grid !important;
+  grid-template-columns: 1fr;
+  grid-template-rows: 1fr;
+  width: 100% !important;
+  transform: none !important;
+  transition: none !important;
+  will-change: auto;
+}
+
+.sed-slider-fade .sed-slider-slide {
+  grid-area: 1 / 1;
+  position: relative;
+  width: 100% !important;
+  opacity: 0;
+  visibility: hidden;
+  z-index: 1;
+  transition-property: opacity, visibility;
+  transition-timing-function: ease;
+  pointer-events: none;
+}
+
+.sed-slider-fade .sed-slider-slide.sed-slider-active {
+  opacity: 1;
+  visibility: visible;
+  z-index: 2;
+  pointer-events: auto;
+}
+
+/* Lazy / Прогрессивная подгрузка изображения на слайде */
+.sed-slide-media {
+  position: relative;
+  width: 100%;
+  height: 100%;
+  overflow: hidden;
+  background-color: #eef2ee;
+  background-size: cover;
+  background-position: center;
+}
+
+.sed-slide-media.is-loading::after,
+.sed-slider-slide img.sed-lazy-loading + .sed-lazy-spinner {
+  content: '';
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  width: 30px;
+  height: 30px;
+  margin: -15px 0 0 -15px;
+  border-radius: 50%;
+  border: 3px solid rgba(255, 255, 255, 0.55);
+  border-top-color: var(--sed-dot-active, #49a449);
+  animation: sedSliderSpin 0.7s linear infinite;
+  z-index: 2;
+  pointer-events: none;
+}
+
+.sed-slide-media img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  transition: opacity 0.24s ease;
+}
+
+.sed-slide-media.is-loading img,
+img.sed-lazy-loading {
+  opacity: 0;
+}
+
+.sed-slide-media.is-loaded img,
+img.sed-lazy-loaded {
+  opacity: 1;
+  transition: opacity 0.28s ease;
+}
+
+@keyframes sedSliderSpin {
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+/* Встроенные стрелки (inline SVG, не требуют сторонних шрифтов) */
+.sed-slider-arrow {
+  position: absolute;
+  top: 50%;
+  z-index: 10;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: var(--sed-arrow-size);
+  height: var(--sed-arrow-size);
+  padding: 0;
+  border: 1px solid rgba(24, 38, 25, 0.12);
+  border-radius: 50%;
+  background: var(--sed-arrow-bg);
+  color: var(--sed-arrow-color);
+  box-shadow: 0 4px 14px rgba(0, 0, 0, 0.12);
+  transform: translateY(-50%);
+  cursor: pointer;
+  outline: none;
+  transition: background-color 0.2s ease, color 0.2s ease, opacity 0.2s ease, transform 0.2s ease;
+}
+
+.sed-slider-arrow svg {
+  width: 20px;
+  height: 20px;
+  stroke: currentColor;
+  fill: none;
+  stroke-width: 2.2;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  pointer-events: none;
+}
+
+.sed-slider-prev {
+  left: 12px;
+}
+
+.sed-slider-next {
+  right: 12px;
+}
+
+[dir='rtl'] .sed-slider-prev {
+  left: auto;
+  right: 12px;
+}
+
+[dir='rtl'] .sed-slider-next {
+  right: auto;
+  left: 12px;
+}
+
+[dir='rtl'] .sed-slider-prev svg,
+[dir='rtl'] .sed-slider-next svg {
+  transform: scaleX(-1);
+}
+
+.sed-slider-arrow:hover {
+  background: var(--sed-arrow-hover-bg);
+  color: var(--sed-arrow-hover-color);
+  border-color: transparent;
+  transform: translateY(-50%) scale(1.06);
+}
+
+.sed-slider-arrow.sed-slider-disabled {
+  opacity: 0.3;
+  cursor: default;
+  pointer-events: none;
+}
+
+.sed-slider-arrow.sed-slider-hidden {
+  display: none !important;
+}
+
+/* Точки пагинации */
+.sed-slider-dots {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  width: 100%;
+  margin: 14px 0 0;
+  padding: 0;
+  list-style: none;
+}
+
+.sed-slider-dots--overlay {
+  position: absolute;
+  bottom: 16px;
+  left: 0;
+  margin: 0;
+  z-index: 10;
+}
+
+.sed-slider-dots li {
+  display: inline-flex;
+  margin: 0;
+  padding: 0;
+}
+
+.sed-slider-dots li button {
+  font-size: 0;
+  line-height: 0;
+  display: block;
+  width: 10px;
+  height: 10px;
+  padding: 0;
+  border: none;
+  border-radius: 999px;
+  background: var(--sed-dot-bg);
+  cursor: pointer;
+  outline: none;
+  transition: width 0.25s ease, background-color 0.25s ease;
+}
+
+.sed-slider-dots li.sed-slider-active button {
+  width: 24px;
+  background: var(--sed-dot-active);
+}

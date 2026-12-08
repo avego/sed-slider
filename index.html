@@ -1,0 +1,963 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>SedSlider v1.3 — Все 15 режимов Slick Demo без jQuery</title>
+  <link rel="stylesheet" href="css/slider.css">
+  <style>
+    *, *::before, *::after { box-sizing: border-box; }
+    body {
+      margin: 0;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      color: #182619;
+      background: #f4f7f4;
+      line-height: 1.5;
+    }
+    .demo-wrap {
+      max-width: 1180px;
+      margin: 0 auto;
+      padding: 32px 20px 80px;
+    }
+    .demo-header {
+      margin-bottom: 24px;
+      padding-bottom: 20px;
+      border-bottom: 1px solid #d8e2d8;
+    }
+    .demo-header h1 {
+      margin: 0 0 8px;
+      font-size: clamp(24px, 3vw, 34px);
+    }
+    .demo-header h1 span { color: #3d8f3d; }
+    .demo-header p { margin: 0; color: #556355; max-width: 820px; }
+    .demo-nav {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+      margin-bottom: 28px;
+    }
+    .demo-nav a {
+      text-decoration: none;
+      font-size: 12.5px;
+      font-weight: 600;
+      color: #246824;
+      background: #ebf6eb;
+      padding: 5px 11px;
+      border-radius: 999px;
+      border: 1px solid #cde4cd;
+      transition: background 0.15s ease;
+    }
+    .demo-nav a:hover { background: #d6edd6; }
+
+    .demo-card {
+      background: #ffffff;
+      border: 1px solid #dfe7df;
+      border-radius: 16px;
+      padding: 24px;
+      margin-bottom: 28px;
+      box-shadow: 0 8px 24px rgba(24, 38, 25, 0.04);
+      scroll-margin-top: 20px;
+    }
+    .demo-card-head {
+      display: flex;
+      align-items: flex-start;
+      justify-content: space-between;
+      gap: 14px;
+      flex-wrap: wrap;
+      margin-bottom: 18px;
+    }
+    .demo-card-head h2 { margin: 0 0 4px; font-size: 19px; }
+    .demo-card-head p { margin: 0; font-size: 13.5px; color: #5c695c; }
+    .demo-badge {
+      display: inline-flex;
+      padding: 4px 11px;
+      border-radius: 999px;
+      background: #ebf6eb;
+      color: #246824;
+      font-size: 12px;
+      font-weight: 700;
+      font-family: ui-monospace, SFMono-Regular, Consolas, monospace;
+      white-space: nowrap;
+    }
+
+    .demo-controls {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-top: 16px;
+      align-items: center;
+    }
+    .demo-btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 8px 14px;
+      border-radius: 8px;
+      border: 1px solid #cfd9cf;
+      background: #ffffff;
+      color: #182619;
+      font-size: 13px;
+      font-weight: 600;
+      cursor: pointer;
+      transition: all 0.16s ease;
+    }
+    .demo-btn:hover { border-color: #49a449; color: #246824; background: #f4faf4; }
+    .demo-btn--primary { background: #49a449; border-color: #49a449; color: #ffffff; }
+    .demo-btn--primary:hover { background: #3b8d3b; color: #ffffff; }
+    .demo-btn--danger { border-color: #e4b5b5; color: #9c2b2b; }
+    .demo-btn--danger:hover { background: #fdf2f2; border-color: #cf6b6b; color: #9c2b2b; }
+
+    /* Общие карточки для демо-блоков */
+    .tile-slide {
+      background: linear-gradient(135deg, #2b752b 0%, #49a449 100%);
+      color: #ffffff;
+      border-radius: 12px;
+      height: 150px;
+      align-items: center;
+      justify-content: center;
+      font-size: 32px;
+      font-weight: 800;
+      flex-direction: column;
+    }
+    .tile-slide--alt {
+      background: linear-gradient(135deg, #243325 0%, #3d563e 100%);
+    }
+    .tile-slide small {
+      font-size: 12.5px;
+      font-weight: 500;
+      opacity: 0.85;
+      margin-top: 4px;
+    }
+
+    /* Variable width */
+    .vw-slide-sm { width: 180px; }
+    .vw-slide-md { width: 290px; }
+    .vw-slide-lg { width: 420px; }
+
+    /* Adaptive height */
+    .ah-slide {
+      padding: 24px 64px;
+      border-radius: 12px;
+      background: #eef6ee;
+      border: 1px solid #d2e4d2;
+      flex-direction: column;
+      justify-content: center;
+    }
+    .ah-slide h3 { margin: 0 0 8px; }
+    .ah-slide p { margin: 0; color: #405040; }
+
+    /* Center mode */
+    .cm-wrap { padding: 12px 0; }
+    .cm-slide {
+      transition: transform 0.35s ease, opacity 0.35s ease;
+      opacity: 0.55;
+      transform: scale(0.88);
+    }
+    .cm-slide.sed-slider-center {
+      opacity: 1;
+      transform: scale(1);
+    }
+
+    /* 14. Slider Syncing (Product Gallery) */
+    .demo-gallery-grid {
+      display: grid;
+      grid-template-columns: minmax(0, 1.15fr) minmax(0, 0.85fr);
+      gap: 24px;
+      align-items: start;
+    }
+    @media (max-width: 900px) {
+      .demo-gallery-grid { grid-template-columns: 1fr; }
+    }
+    .demo-gallery-box { min-width: 0; }
+    .demo-stage-wrap {
+      position: relative;
+      aspect-ratio: 4 / 3;
+      border-radius: 14px;
+      overflow: hidden;
+      background: #eef3ee;
+      border: 1px solid #dfe7df;
+    }
+    .demo-stage-slider { position: absolute; inset: 0; height: 100%; }
+    .demo-stage-slider .sed-slider-list,
+    .demo-stage-slider .sed-slider-track,
+    .demo-stage-slider .sed-slider-slide { height: 100%; }
+    .demo-stage-counter {
+      position: absolute;
+      top: 12px;
+      right: 12px;
+      z-index: 6;
+      padding: 5px 12px;
+      border-radius: 999px;
+      background: rgba(21, 28, 21, 0.78);
+      color: #ffffff;
+      font-size: 12.5px;
+      font-weight: 700;
+    }
+    .demo-ext-arrow {
+      position: absolute;
+      top: 50%;
+      z-index: 6;
+      width: 40px;
+      height: 40px;
+      border-radius: 50%;
+      border: none;
+      background: rgba(255, 255, 255, 0.92);
+      color: #182619;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      transform: translateY(-50%);
+      box-shadow: 0 4px 12px rgba(0, 0, 0, 0.16);
+      font-size: 18px;
+      font-weight: 700;
+    }
+    .demo-ext-arrow:hover { background: #49a449; color: #ffffff; }
+    .demo-ext-arrow--prev { left: 12px; }
+    .demo-ext-arrow--next { right: 12px; }
+    .demo-thumbs-slider { margin-top: 12px; }
+    .demo-thumbs-slider .sed-slider-list { padding: 3px 0 8px; margin: -3px 0 -8px; }
+    .demo-thumb-btn {
+      display: block;
+      width: 100%;
+      padding: 0;
+      border: 2.5px solid transparent;
+      border-radius: 10px;
+      overflow: hidden;
+      background: #eef3ee;
+      aspect-ratio: 4 / 3;
+      cursor: pointer;
+      opacity: 0.72;
+      transition: opacity 0.2s ease, border-color 0.2s ease, box-shadow 0.2s ease;
+    }
+    .demo-thumb-btn:hover { opacity: 1; border-color: #a8d4a8; }
+    .demo-thumb-btn.is-active {
+      opacity: 1;
+      border-color: #49a449;
+      box-shadow: 0 4px 12px rgba(73, 164, 73, 0.28);
+    }
+    .demo-thumb-btn img { width: 100%; height: 100%; object-fit: cover; }
+    .demo-log {
+      background: #182118;
+      color: #cfe4cf;
+      border-radius: 12px;
+      padding: 14px;
+      font-family: ui-monospace, SFMono-Regular, Consolas, monospace;
+      font-size: 12px;
+      height: 280px;
+      overflow-y: auto;
+      line-height: 1.5;
+    }
+    .demo-log-entry { border-bottom: 1px solid rgba(255, 255, 255, 0.07); padding: 4px 0; }
+
+    /* Hero / Fade banner */
+    .demo-hero-wrap {
+      position: relative;
+      border-radius: 14px;
+      overflow: hidden;
+      background: #162016;
+      color: #ffffff;
+    }
+    .demo-hero-slide {
+      position: relative;
+      min-height: 300px;
+      padding: 48px 64px;
+      flex-direction: column;
+      justify-content: center;
+      align-items: flex-start;
+    }
+    .demo-hero-slide img {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      z-index: 0;
+    }
+    .demo-hero-overlay {
+      position: absolute;
+      inset: 0;
+      background: linear-gradient(95deg, rgba(14, 22, 14, 0.88) 0%, rgba(17, 27, 17, 0.5) 60%, rgba(17, 27, 17, 0.2) 100%);
+      z-index: 1;
+    }
+    .demo-hero-inner { position: relative; z-index: 2; max-width: 560px; }
+    .demo-hero-inner h3 { margin: 0 0 8px; font-size: clamp(19px, 2.3vw, 26px); }
+    .demo-hero-inner p { margin: 0; color: rgba(255, 255, 255, 0.88); font-size: 14.5px; }
+    .demo-hero-footer {
+      position: absolute;
+      left: 24px;
+      right: 24px;
+      bottom: 16px;
+      z-index: 6;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+    .demo-hero-dots { display: flex; gap: 8px; }
+    .demo-hero-dot {
+      width: 10px;
+      height: 10px;
+      padding: 0;
+      border: none;
+      border-radius: 999px;
+      background: rgba(255, 255, 255, 0.4);
+      cursor: pointer;
+      transition: all 0.25s ease;
+    }
+    .demo-hero-dot.is-active { width: 28px; background: #49a449; }
+    .demo-hero-nav { display: flex; align-items: center; gap: 8px; }
+    .demo-hero-counter { font-size: 13px; font-weight: 700; color: #ffffff; }
+
+    /* Lazy / Destroy */
+    .lazy-box {
+      aspect-ratio: 16 / 10;
+      border-radius: 12px;
+      overflow: hidden;
+      background: #e9efe9;
+      position: relative;
+      align-items: center;
+      justify-content: center;
+    }
+    .lazy-box img { width: 100%; height: 100%; object-fit: cover; }
+
+    .destroy-grid-preview { display: grid; grid-template-columns: repeat(4, 1fr); gap: 12px; }
+    @media (max-width: 700px) {
+      .destroy-grid-preview { grid-template-columns: repeat(2, 1fr); }
+      .demo-hero-slide { padding: 36px 20px 64px; min-height: 260px; }
+    }
+  </style>
+</head>
+<body>
+  <div class="demo-wrap">
+    <header class="demo-header">
+      <h1>SedSlider v1.3 — <span>все 15 режимов Slick Demo</span></h1>
+      <p>
+        Автономный нативный JS-движок (<code>css/slider.css</code> + <code>js/slider.js</code>) без jQuery.
+        Ниже собраны и протестированы все официальные демонстрационные режимы Slick + доработки под товарные галереи.
+      </p>
+    </header>
+
+    <nav class="demo-nav" aria-label="Навигация по режимам">
+      <a href="#demo-sync">Slider Syncing</a>
+      <a href="#demo-single">1. Single Item</a>
+      <a href="#demo-multiple">2. Multiple Items</a>
+      <a href="#demo-responsive">3. Responsive Display</a>
+      <a href="#demo-varwidth">4. Variable Width</a>
+      <a href="#demo-adaptive">5. Adaptive Height</a>
+      <a href="#demo-data">6. Data Attribute</a>
+      <a href="#demo-center">7. Center Mode</a>
+      <a href="#demo-lazy">8. Lazy Loading</a>
+      <a href="#demo-autoplay">9. Autoplay</a>
+      <a href="#demo-fade">10. Fade (Hero)</a>
+      <a href="#demo-addremove">11. Add &amp; Remove</a>
+      <a href="#demo-filter">12. Filtering</a>
+      <a href="#demo-destroy">13. Destroy</a>
+      <a href="#demo-rtl">15. Right to Left</a>
+    </nav>
+
+    <!-- 14. SLIDER SYNCING (ДВА ЗАВИСИМЫХ СЛАЙДЕРА + ПРОГРЕССИВНАЯ ПОДГРУЗКА) -->
+    <section class="demo-card" id="demo-sync">
+      <div class="demo-card-head">
+        <div>
+          <h2>Slider Syncing (два зависимых слайдера: галерея + миниатюры)</h2>
+          <p>6 тяжёлых фото (2400×1792) и миниатюры. Выбор любой миниатюры (в т.ч. 4-й и 6-й) работает надёжно, старый слайд никогда не показывается поверх нового.</p>
+        </div>
+        <span class="demo-badge">asNavFor + focusOnSelect</span>
+      </div>
+
+      <div class="demo-gallery-grid">
+        <div class="demo-gallery-box">
+          <div class="demo-stage-wrap">
+            <span class="demo-stage-counter" id="demoGalleryCounter">1 / 6</span>
+            <button type="button" class="demo-ext-arrow demo-ext-arrow--prev" id="demoGalleryPrev" aria-label="Назад">‹</button>
+            <button type="button" class="demo-ext-arrow demo-ext-arrow--next" id="demoGalleryNext" aria-label="Вперёд">›</button>
+
+            <div class="demo-stage-slider" id="demoGalleryMain">
+              <div><div class="sed-slide-media" style="background-image:url('demo/img/thumb-1.jpg')"><img src="demo/img/slide-1.jpg" alt="Бытовка 1"></div></div>
+              <div><div class="sed-slide-media" style="background-image:url('demo/img/thumb-2.jpg')"><img src="demo/img/slide-2.jpg" alt="Бытовка 2"></div></div>
+              <div><div class="sed-slide-media" style="background-image:url('demo/img/thumb-3.jpg')"><img src="demo/img/slide-3.jpg" alt="Бытовка 3"></div></div>
+              <div><div class="sed-slide-media" style="background-image:url('demo/img/thumb-4.jpg')"><img src="demo/img/slide-4.jpg" alt="Бытовка 4"></div></div>
+              <div><div class="sed-slide-media" style="background-image:url('demo/img/thumb-5.jpg')"><img src="demo/img/slide-5.jpg" alt="Бытовка 5"></div></div>
+              <div><div class="sed-slide-media" style="background-image:url('demo/img/thumb-6.jpg')"><img src="demo/img/slide-6.jpg" alt="Бытовка 6"></div></div>
+            </div>
+          </div>
+
+          <div class="demo-thumbs-slider" id="demoGalleryThumbs">
+            <button type="button" class="demo-thumb-btn is-active" aria-selected="true"><img src="demo/img/thumb-1.jpg" alt="1"></button>
+            <button type="button" class="demo-thumb-btn" aria-selected="false"><img src="demo/img/thumb-2.jpg" alt="2"></button>
+            <button type="button" class="demo-thumb-btn" aria-selected="false"><img src="demo/img/thumb-3.jpg" alt="3"></button>
+            <button type="button" class="demo-thumb-btn" aria-selected="false"><img src="demo/img/thumb-4.jpg" alt="4"></button>
+            <button type="button" class="demo-thumb-btn" aria-selected="false"><img src="demo/img/thumb-5.jpg" alt="5"></button>
+            <button type="button" class="demo-thumb-btn" aria-selected="false"><img src="demo/img/thumb-6.jpg" alt="6"></button>
+          </div>
+
+          <div class="demo-controls">
+            <button type="button" class="demo-btn" id="btnTestPrev">prev()</button>
+            <button type="button" class="demo-btn" id="btnTestNext">next()</button>
+            <button type="button" class="demo-btn demo-btn--primary" id="btnTestLast">goTo(5) — последний</button>
+            <button type="button" class="demo-btn" id="btnSimulateSlow">Симуляция медленной загрузки №4</button>
+          </div>
+        </div>
+
+        <div>
+          <div style="font-weight:700; margin-bottom:8px;">События (<code>sed:change</code>):</div>
+          <div class="demo-log" id="demoLog"></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 1. SINGLE ITEM -->
+    <section class="demo-card" id="demo-single">
+      <div class="demo-card-head">
+        <div>
+          <h2>1. Single Item</h2>
+          <p>Базовый одиночный слайдер со стрелками, точками и бесконечным циклом.</p>
+        </div>
+        <span class="demo-badge">slidesToShow: 1, dots: true</span>
+      </div>
+      <div id="sliderSingle">
+        <div class="tile-slide">1</div>
+        <div class="tile-slide tile-slide--alt">2</div>
+        <div class="tile-slide">3</div>
+        <div class="tile-slide tile-slide--alt">4</div>
+        <div class="tile-slide">5</div>
+        <div class="tile-slide tile-slide--alt">6</div>
+      </div>
+    </section>
+
+    <!-- 2. MULTIPLE ITEMS -->
+    <section class="demo-card" id="demo-multiple">
+      <div class="demo-card-head">
+        <div>
+          <h2>2. Multiple Items</h2>
+          <p>Показ по 3 слайда и прокрутка по 3 слайда (группами).</p>
+        </div>
+        <span class="demo-badge">slidesToShow: 3, slidesToScroll: 3, gap: 16</span>
+      </div>
+      <div id="sliderMultiple">
+        <div class="tile-slide">1</div>
+        <div class="tile-slide tile-slide--alt">2</div>
+        <div class="tile-slide">3</div>
+        <div class="tile-slide tile-slide--alt">4</div>
+        <div class="tile-slide">5</div>
+        <div class="tile-slide tile-slide--alt">6</div>
+        <div class="tile-slide">7</div>
+        <div class="tile-slide tile-slide--alt">8</div>
+        <div class="tile-slide">9</div>
+      </div>
+    </section>
+
+    <!-- 3. RESPONSIVE DISPLAY -->
+    <section class="demo-card" id="demo-responsive">
+      <div class="demo-card-head">
+        <div>
+          <h2>3. Responsive Display</h2>
+          <p>Брейкпоинты: 4 слайда → 1024px: 3 → 768px: 2 → 480px: 1 (конечный режим <code>infinite: false</code>).</p>
+        </div>
+        <span class="demo-badge">responsive: [1024, 768, 480]</span>
+      </div>
+      <div id="sliderResponsive">
+        <div class="tile-slide">1</div>
+        <div class="tile-slide tile-slide--alt">2</div>
+        <div class="tile-slide">3</div>
+        <div class="tile-slide tile-slide--alt">4</div>
+        <div class="tile-slide">5</div>
+        <div class="tile-slide tile-slide--alt">6</div>
+        <div class="tile-slide">7</div>
+        <div class="tile-slide tile-slide--alt">8</div>
+      </div>
+    </section>
+
+    <!-- 4. VARIABLE WIDTH -->
+    <section class="demo-card" id="demo-varwidth">
+      <div class="demo-card-head">
+        <div>
+          <h2>4. Variable Width</h2>
+          <p>5 слайдов с разной шириной (<code>180px</code>, <code>260px</code>, <code>340px</code>, <code>420px</code>) — точное позиционирование без сжатия и пустот.</p>
+        </div>
+        <span class="demo-badge">variableWidth: true, gap: 14</span>
+      </div>
+      <div id="sliderVarWidth">
+        <div class="tile-slide vw-slide-md">290px</div>
+        <div class="tile-slide tile-slide--alt vw-slide-sm">180px</div>
+        <div class="tile-slide vw-slide-lg">420px</div>
+        <div class="tile-slide tile-slide--alt vw-slide-sm">180px</div>
+        <div class="tile-slide vw-slide-md">290px</div>
+      </div>
+    </section>
+
+    <!-- 5. ADAPTIVE HEIGHT -->
+    <section class="demo-card" id="demo-adaptive">
+      <div class="demo-card-head">
+        <div>
+          <h2>5. Adaptive Height</h2>
+          <p>Контейнер плавно меняет высоту под содержимое активного слайда.</p>
+        </div>
+        <span class="demo-badge">adaptiveHeight: true</span>
+      </div>
+      <div id="sliderAdaptive">
+        <div class="ah-slide">
+          <h3>Короткий слайд (1 строка)</h3>
+          <p>Высота блока автоматически поджимается под этот контент.</p>
+        </div>
+        <div class="ah-slide">
+          <h3>Высокий слайд (много текста)</h3>
+          <p>Здесь несколько абзацев текста, чтобы продемонстрировать плавное увеличение высоты вьюпорта.</p>
+          <p style="margin-top:10px">SedSlider smoothly adjusts viewport height whenever the active slide changes or an image finishes loading.</p>
+          <p style="margin-top:10px">Works seamlessly with slide transitions, fade mode, and touch swiping without layout jumps.</p>
+        </div>
+        <div class="ah-slide">
+          <h3>Средний слайд</h3>
+          <p>Высота плавно возвращается обратно.</p>
+          <p style="margin-top:8px">Container height animates back smoothly.</p>
+        </div>
+      </div>
+    </section>
+
+    <!-- 6. DATA ATTRIBUTE SETTINGS -->
+    <section class="demo-card" id="demo-data">
+      <div class="demo-card-head">
+        <div>
+          <h2>6. Data Attribute Settings</h2>
+          <p>Декларативный запуск через HTML-атрибут <code>data-sed-slider='{...}'</code> и <code>SedSlider.autoInit()</code> без ручного JS-вызова.</p>
+        </div>
+        <span class="demo-badge">data-sed-slider='...'</span>
+      </div>
+      <div id="sliderDataAttr" data-sed-slider='{"slidesToShow":4,"slidesToScroll":2,"gap":14,"dots":true,"responsive":[{"breakpoint":768,"settings":{"slidesToShow":2,"slidesToScroll":2}},{"breakpoint":480,"settings":{"slidesToShow":1,"slidesToScroll":1,"gap":0}}]}'>
+        <div class="tile-slide">1<small>data-attr</small></div>
+        <div class="tile-slide tile-slide--alt">2<small>data-attr</small></div>
+        <div class="tile-slide">3<small>data-attr</small></div>
+        <div class="tile-slide tile-slide--alt">4<small>data-attr</small></div>
+        <div class="tile-slide">5<small>data-attr</small></div>
+        <div class="tile-slide tile-slide--alt">6<small>data-attr</small></div>
+      </div>
+    </section>
+
+    <!-- 7. CENTER MODE -->
+    <section class="demo-card" id="demo-center">
+      <div class="demo-card-head">
+        <div>
+          <h2>7. Center Mode</h2>
+          <p>Активный слайд (<code>.sed-slider-center</code>) ровно по центру и увеличен, соседние виднеются в <code>centerPadding: '60px'</code> по краям.</p>
+        </div>
+        <span class="demo-badge">centerMode: true, centerPadding: '60px'</span>
+      </div>
+      <div class="cm-wrap">
+        <div id="sliderCenter">
+          <div class="tile-slide cm-slide">1</div>
+          <div class="tile-slide tile-slide--alt cm-slide">2</div>
+          <div class="tile-slide cm-slide">3</div>
+          <div class="tile-slide tile-slide--alt cm-slide">4</div>
+          <div class="tile-slide cm-slide">5</div>
+          <div class="tile-slide tile-slide--alt cm-slide">6</div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 8. LAZY LOADING -->
+    <section class="demo-card" id="demo-lazy">
+      <div class="demo-card-head">
+        <div>
+          <h2>8. Lazy Loading (ondemand)</h2>
+          <p>Изображения с атрибутом <code>data-lazy="..."</code> не грузятся, пока пользователь не перелистает к слайду.</p>
+        </div>
+        <span class="demo-badge">lazyLoad: 'ondemand', data-lazy</span>
+      </div>
+      <div id="sliderLazy">
+        <div class="lazy-box"><img data-lazy="demo/img/slide-1.jpg" alt="Lazy 1"></div>
+        <div class="lazy-box"><img data-lazy="demo/img/slide-2.jpg" alt="Lazy 2"></div>
+        <div class="lazy-box"><img data-lazy="demo/img/slide-3.jpg" alt="Lazy 3"></div>
+        <div class="lazy-box"><img data-lazy="demo/img/slide-4.jpg" alt="Lazy 4"></div>
+        <div class="lazy-box"><img data-lazy="demo/img/slide-5.jpg" alt="Lazy 5"></div>
+      </div>
+    </section>
+
+    <!-- 9. AUTOPLAY -->
+    <section class="demo-card" id="demo-autoplay">
+      <div class="demo-card-head">
+        <div>
+          <h2>9. Autoplay</h2>
+          <p>Автоматическое перелистывание с интервалом 2000 мс, пауза при наведении курсора и программные кнопки Stop / Start.</p>
+        </div>
+        <span class="demo-badge">autoplay: true, autoplaySpeed: 2000</span>
+      </div>
+      <div id="sliderAutoplay">
+        <div class="tile-slide">1<small>autoplay</small></div>
+        <div class="tile-slide tile-slide--alt">2<small>autoplay</small></div>
+        <div class="tile-slide">3<small>autoplay</small></div>
+        <div class="tile-slide tile-slide--alt">4<small>autoplay</small></div>
+        <div class="tile-slide">5<small>autoplay</small></div>
+        <div class="tile-slide tile-slide--alt">6<small>autoplay</small></div>
+      </div>
+      <div class="demo-controls">
+        <button type="button" class="demo-btn" id="autoStopBtn">stopAutoplay()</button>
+        <button type="button" class="demo-btn demo-btn--primary" id="autoStartBtn">startAutoplay()</button>
+      </div>
+    </section>
+
+    <!-- 10. FADE (HERO) -->
+    <section class="demo-card" id="demo-fade">
+      <div class="demo-card-head">
+        <div>
+          <h2>10. Fade (Hero-баннер с внешними контролами)</h2>
+          <p>Эффект растворения на CSS Grid (высота стабильна), внешние стрелки, внешние точки и счётчик <code>01 / 04</code>.</p>
+        </div>
+        <span class="demo-badge">fade: true, cssEase: 'linear'</span>
+      </div>
+
+      <div class="demo-hero-wrap" id="demoHeroWrap">
+        <div id="sliderFadeHero">
+          <div class="demo-hero-slide">
+            <img src="demo/img/hero-1.jpg" alt="Слайд 1">
+            <div class="demo-hero-overlay"></div>
+            <div class="demo-hero-inner">
+              <h3>Слайд 1: Modern Native Slider</h3>
+              <p>Zero-dependency Vanilla ES6+ slider with responsive grids and smooth CSS transitions.</p>
+            </div>
+          </div>
+          <div class="demo-hero-slide">
+            <img src="demo/img/hero-2.jpg" alt="Слайд 2">
+            <div class="demo-hero-overlay"></div>
+            <div class="demo-hero-inner">
+              <h3>Слайд 2: Multiple & Responsive Carousels</h3>
+              <p>Flexible breakpoints, variable slide widths, and adaptive container height.</p>
+            </div>
+          </div>
+          <div class="demo-hero-slide">
+            <img src="demo/img/hero-3.jpg" alt="Слайд 3">
+            <div class="demo-hero-overlay"></div>
+            <div class="demo-hero-inner">
+              <h3>Слайд 3: Synced Galleries (asNavFor)</h3>
+              <p>Two linked sliders with progressive loading preview and smart thumbnail scrolling.</p>
+            </div>
+          </div>
+          <div class="demo-hero-slide">
+            <img src="demo/img/hero-4.jpg" alt="Слайд 4">
+            <div class="demo-hero-overlay"></div>
+            <div class="demo-hero-inner">
+              <h3>Слайд 4: Touch, Keyboard & RTL</h3>
+              <p>Full pointer swipe support, keyboard arrows, dynamic mutation, and RTL mode.</p>
+            </div>
+          </div>
+        </div>
+
+        <div class="demo-hero-footer">
+          <div class="demo-hero-dots" id="demoHeroDots">
+            <button type="button" class="demo-hero-dot is-active" data-slide="0" aria-label="1"></button>
+            <button type="button" class="demo-hero-dot" data-slide="1" aria-label="2"></button>
+            <button type="button" class="demo-hero-dot" data-slide="2" aria-label="3"></button>
+            <button type="button" class="demo-hero-dot" data-slide="3" aria-label="4"></button>
+          </div>
+          <div class="demo-hero-nav">
+            <span class="demo-hero-counter" id="demoHeroCounter">01 / 04</span>
+            <button type="button" class="demo-btn" id="demoHeroPrev" style="padding:6px 12px">‹</button>
+            <button type="button" class="demo-btn" id="demoHeroNext" style="padding:6px 12px">›</button>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 11. ADD & REMOVE -->
+    <section class="demo-card" id="demo-addremove">
+      <div class="demo-card-head">
+        <div>
+          <h2>11. Add &amp; Remove</h2>
+          <p>Динамическое добавление и удаление слайдов методами <code>addSlide()</code> и <code>removeSlide()</code> с автоматическим пересчётом клонов и точек.</p>
+        </div>
+        <span class="demo-badge">addSlide() / removeSlide()</span>
+      </div>
+      <div id="sliderAddRemove">
+        <div class="tile-slide">1</div>
+      </div>
+      <div class="demo-controls">
+        <button type="button" class="demo-btn demo-btn--primary" id="btnAddSlide">Добавить слайд</button>
+        <button type="button" class="demo-btn demo-btn--danger" id="btnRemoveSlide">Удалить последний</button>
+      </div>
+    </section>
+
+    <!-- 12. FILTERING -->
+    <section class="demo-card" id="demo-filter">
+      <div class="demo-card-head">
+        <div>
+          <h2>12. Filtering</h2>
+          <p>Мгновенная фильтрация слайдов (<code>filter()</code> и <code>unfilter()</code>) по классу или условию.</p>
+        </div>
+        <span class="demo-badge">filter() / unfilter()</span>
+      </div>
+      <div id="sliderFilter">
+        <div class="tile-slide even">1<small>.even</small></div>
+        <div class="tile-slide tile-slide--alt odd">2<small>.odd</small></div>
+        <div class="tile-slide even">3<small>.even</small></div>
+        <div class="tile-slide tile-slide--alt odd">4<small>.odd</small></div>
+        <div class="tile-slide even">5<small>.even</small></div>
+        <div class="tile-slide tile-slide--alt odd">6<small>.odd</small></div>
+      </div>
+      <div class="demo-controls">
+        <button type="button" class="demo-btn demo-btn--primary" id="btnFilterEven">Фильтр: .even</button>
+        <button type="button" class="demo-btn" id="btnFilterOdd">Фильтр: .odd</button>
+        <button type="button" class="demo-btn" id="btnUnfilter">Сбросить (unfilter)</button>
+      </div>
+    </section>
+
+    <!-- 13. DESTROY -->
+    <section class="demo-card" id="demo-destroy">
+      <div class="demo-card-head">
+        <div>
+          <h2>13. Destroy / Re-init</h2>
+          <p>Полное уничтожение слайдера <code>destroy()</code> с возвратом чистой исходной DOM-разметки и возможностью повторного запуска.</p>
+        </div>
+        <span class="demo-badge">destroy()</span>
+      </div>
+      <div id="sliderDestroy" class="destroy-grid-preview">
+        <div class="tile-slide">A</div>
+        <div class="tile-slide tile-slide--alt">B</div>
+        <div class="tile-slide">C</div>
+        <div class="tile-slide tile-slide--alt">D</div>
+        <div class="tile-slide">E</div>
+      </div>
+      <div class="demo-controls">
+        <button type="button" class="demo-btn demo-btn--danger" id="btnDestroySlider">destroy() — вернуть сетку</button>
+        <button type="button" class="demo-btn demo-btn--primary" id="btnReinitSlider">Создать слайдер заново</button>
+      </div>
+    </section>
+
+    <!-- 15. RIGHT TO LEFT -->
+    <section class="demo-card" id="demo-rtl">
+      <div class="demo-card-head">
+        <div>
+          <h2>15. Right to Left (RTL)</h2>
+          <p>Режим справа налево (<code>rtl: true</code> / <code>dir="rtl"</code>): обратное направление трека, стрелок, клавиатуры и свайпов.</p>
+        </div>
+        <span class="demo-badge">rtl: true</span>
+      </div>
+      <div id="sliderRtl" dir="rtl">
+        <div class="tile-slide">1<small>RTL</small></div>
+        <div class="tile-slide tile-slide--alt">2<small>RTL</small></div>
+        <div class="tile-slide">3<small>RTL</small></div>
+        <div class="tile-slide tile-slide--alt">4<small>RTL</small></div>
+        <div class="tile-slide">5<small>RTL</small></div>
+        <div class="tile-slide tile-slide--alt">6<small>RTL</small></div>
+      </div>
+    </section>
+  </div>
+
+  <script src="js/slider.js"></script>
+  <script>
+    (function () {
+      'use strict';
+
+      // Журнал для парного слайдера
+      const logEl = document.getElementById('demoLog');
+      function log(msg) {
+        const div = document.createElement('div');
+        div.className = 'demo-log-entry';
+        div.textContent = `[${new Date().toLocaleTimeString('ru-RU')}] ${msg}`;
+        logEl.prepend(div);
+      }
+
+      // 14. Slider Syncing
+      const galleryCounter = document.getElementById('demoGalleryCounter');
+      const galleryMain = new SedSlider('#demoGalleryMain', {
+        slidesToShow: 1,
+        infinite: true,
+        speed: 360,
+        prevArrow: '#demoGalleryPrev',
+        nextArrow: '#demoGalleryNext',
+        onChange: (idx, total) => {
+          galleryCounter.textContent = `${idx + 1} / ${total}`;
+          log(`galleryMain → слайд ${idx + 1} / ${total}`);
+        }
+      });
+      new SedSlider('#demoGalleryThumbs', {
+        slidesToShow: 4,
+        slidesToScroll: 1,
+        gap: 10,
+        infinite: false,
+        arrows: false,
+        focusOnSelect: true,
+        asNavFor: galleryMain,
+        responsive: [{ breakpoint: 600, settings: { slidesToShow: 4, gap: 8 } }]
+      });
+
+      document.getElementById('btnTestPrev').addEventListener('click', () => galleryMain.prev());
+      document.getElementById('btnTestNext').addEventListener('click', () => galleryMain.next());
+      document.getElementById('btnTestLast').addEventListener('click', () => galleryMain.goTo(5));
+      document.getElementById('btnSimulateSlow').addEventListener('click', () => {
+        const wrap = document.querySelector('#demoGalleryMain [data-sed-index="3"] .sed-slide-media');
+        if (!wrap) return;
+        wrap.classList.remove('is-loaded');
+        wrap.classList.add('is-loading');
+        galleryMain.goTo(3);
+        log('Симуляция медленной загрузки №4: отображается собственное превью + спиннер');
+        setTimeout(() => {
+          wrap.classList.remove('is-loading');
+          wrap.classList.add('is-loaded');
+          log('Слайд №4 загрузился');
+        }, 1200);
+      });
+
+      // 1. Single Item
+      new SedSlider('#sliderSingle', { dots: true });
+
+      // 2. Multiple Items
+      new SedSlider('#sliderMultiple', {
+        infinite: true,
+        slidesToShow: 3,
+        slidesToScroll: 3,
+        gap: 16,
+        dots: true
+      });
+
+      // 3. Responsive Display
+      new SedSlider('#sliderResponsive', {
+        dots: true,
+        infinite: false,
+        speed: 300,
+        slidesToShow: 4,
+        slidesToScroll: 4,
+        gap: 14,
+        responsive: [
+          { breakpoint: 1024, settings: { slidesToShow: 3, slidesToScroll: 3, infinite: true, dots: true } },
+          { breakpoint: 768, settings: { slidesToShow: 2, slidesToScroll: 2 } },
+          { breakpoint: 480, settings: { slidesToShow: 1, slidesToScroll: 1, gap: 0 } }
+        ]
+      });
+
+      // 4. Variable Width
+      new SedSlider('#sliderVarWidth', {
+        dots: true,
+        infinite: true,
+        speed: 300,
+        slidesToShow: 1,
+        variableWidth: true,
+        gap: 14
+      });
+
+      // 5. Adaptive Height
+      new SedSlider('#sliderAdaptive', {
+        dots: true,
+        infinite: true,
+        speed: 300,
+        slidesToShow: 1,
+        adaptiveHeight: true
+      });
+
+      // 6. Data Attribute Settings
+      SedSlider.autoInit();
+
+      // 7. Center Mode
+      new SedSlider('#sliderCenter', {
+        centerMode: true,
+        centerPadding: '60px',
+        slidesToShow: 3,
+        gap: 14,
+        dots: true,
+        responsive: [
+          { breakpoint: 768, settings: { arrows: false, centerMode: true, centerPadding: '40px', slidesToShow: 3 } },
+          { breakpoint: 480, settings: { arrows: false, centerMode: true, centerPadding: '40px', slidesToShow: 1 } }
+        ]
+      });
+
+      // 8. Lazy Loading
+      new SedSlider('#sliderLazy', {
+        lazyLoad: 'ondemand',
+        slidesToShow: 3,
+        slidesToScroll: 1,
+        gap: 14,
+        dots: true,
+        responsive: [{ breakpoint: 640, settings: { slidesToShow: 1, gap: 0 } }]
+      });
+
+      // 9. Autoplay
+      const autoSlider = new SedSlider('#sliderAutoplay', {
+        slidesToShow: 3,
+        slidesToScroll: 1,
+        gap: 14,
+        autoplay: true,
+        autoplaySpeed: 2000,
+        dots: true,
+        responsive: [{ breakpoint: 640, settings: { slidesToShow: 1, gap: 0 } }]
+      });
+      document.getElementById('autoStopBtn').addEventListener('click', () => autoSlider.stopAutoplay());
+      document.getElementById('autoStartBtn').addEventListener('click', () => autoSlider.startAutoplay());
+
+      // 10. Fade Hero
+      const heroDots = Array.from(document.querySelectorAll('#demoHeroDots .demo-hero-dot'));
+      const heroCounter = document.getElementById('demoHeroCounter');
+      const heroSlider = new SedSlider('#sliderFadeHero', {
+        slidesToShow: 1,
+        fade: true,
+        speed: 500,
+        cssEase: 'linear',
+        autoplay: true,
+        autoplaySpeed: 5000,
+        hoverTarget: '#demoHeroWrap',
+        prevArrow: '#demoHeroPrev',
+        nextArrow: '#demoHeroNext',
+        onChange: (idx, total) => {
+          heroCounter.textContent = `${String(idx + 1).padStart(2, '0')} / ${String(total).padStart(2, '0')}`;
+          heroDots.forEach((d, i) => d.classList.toggle('is-active', i === idx));
+        }
+      });
+      heroDots.forEach((d) => d.addEventListener('click', () => heroSlider.goTo(Number(d.getAttribute('data-slide')))));
+
+      // 11. Add & Remove
+      let addCount = 1;
+      const addRemoveSlider = new SedSlider('#sliderAddRemove', {
+        slidesToShow: 3,
+        slidesToScroll: 1,
+        gap: 14,
+        dots: true,
+        infinite: true
+      });
+      document.getElementById('btnAddSlide').addEventListener('click', () => {
+        addCount += 1;
+        const alt = addCount % 2 === 0 ? ' tile-slide--alt' : '';
+        addRemoveSlider.addSlide(`<div class="tile-slide${alt}">${addCount}</div>`);
+      });
+      document.getElementById('btnRemoveSlide').addEventListener('click', () => {
+        if (addRemoveSlider.totalSlides > 1) {
+          addRemoveSlider.removeSlide();
+        }
+      });
+
+      // 12. Filtering
+      const filterSlider = new SedSlider('#sliderFilter', {
+        slidesToShow: 3,
+        slidesToScroll: 1,
+        gap: 14,
+        dots: true,
+        infinite: false
+      });
+      document.getElementById('btnFilterEven').addEventListener('click', () => filterSlider.filter('.even'));
+      document.getElementById('btnFilterOdd').addEventListener('click', () => filterSlider.filter('.odd'));
+      document.getElementById('btnUnfilter').addEventListener('click', () => filterSlider.unfilter());
+
+      // 13. Destroy / Re-init
+      const destroyOpts = { slidesToShow: 3, slidesToScroll: 1, gap: 14, dots: true };
+      let destroySlider = new SedSlider('#sliderDestroy', destroyOpts);
+      document.getElementById('btnDestroySlider').addEventListener('click', () => {
+        if (destroySlider) {
+          destroySlider.destroy();
+          destroySlider = null;
+        }
+      });
+      document.getElementById('btnReinitSlider').addEventListener('click', () => {
+        if (!destroySlider) {
+          destroySlider = new SedSlider('#sliderDestroy', destroyOpts);
+        }
+      });
+
+      // 15. Right to Left
+      new SedSlider('#sliderRtl', {
+        slidesToShow: 3,
+        slidesToScroll: 1,
+        gap: 14,
+        rtl: true,
+        dots: true,
+        responsive: [{ breakpoint: 640, settings: { slidesToShow: 1, gap: 0 } }]
+      });
+    })();
+  </script>
+</body>
+</html>
