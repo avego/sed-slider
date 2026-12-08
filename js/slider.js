@@ -1,7 +1,7 @@
 /**
  * Seditio Native Slider (SedSlider) v1.3.0
- * Универсальный zero-dependency движок слайдеров и каруселей на ES6+,
- * поддерживающий все режимы демонстрации Slick Slider:
+ * Универсальный zero-dependency движок слайдеров и каруселей на чистом ES6+,
+ * поддерживающий основные режимы каруселей и связанных галерей:
  * Single Item, Multiple Items, Responsive, Variable Width, Adaptive Height,
  * Data Attribute Settings, Center Mode, Lazy Loading (ondemand / progressive),
  * Autoplay, Fade, Add & Remove, Filtering, Destroy, Slider Syncing (asNavFor), RTL.
@@ -256,7 +256,7 @@
         const sorted = [...this.rawOptions.responsive].sort((a, b) => b.breakpoint - a.breakpoint);
         for (let i = 0; i < sorted.length; i++) {
           if (windowWidth <= sorted[i].breakpoint) {
-            if (sorted[i].settings === 'unslick') {
+            if (sorted[i].settings === 'disable' || sorted[i].settings === 'destroy') {
               // оставляем 1 слайд при необходимости
               this.options.slidesToShow = 1;
             } else {
